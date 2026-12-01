@@ -1,5 +1,5 @@
 from sqlalchemy import Float, ForeignKey, Integer
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database.connection import Base
 
 class SlideEvent(Base):
@@ -11,3 +11,4 @@ class SlideEvent(Base):
     start_time: Mapped[float] = mapped_column(Float)
     end_time: Mapped[float | None] = mapped_column(Float, nullable=True)
     confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
+    lecture: Mapped["Lecture"] = relationship(back_populates="slide_events")

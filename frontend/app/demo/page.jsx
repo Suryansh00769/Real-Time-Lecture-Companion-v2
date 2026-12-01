@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function DemoPage() {
   return (
     <main className="container">
@@ -28,14 +30,17 @@ export default function DemoPage() {
       </section>
 
       <section className="card ask">
-        <span className="label">ASK ABOUT THE LECTURE</span>
-        <input placeholder="What did the professor mean by functional dependency?" disabled />
-        <button disabled>Ask AI — Coming Soon</button>
+        <span className="label">TRY THE COMPLETE EXPERIENCE</span>
+        <p className="subtitle" style={{ fontSize: "16px", margin: "0" }}>
+          Upload a lecture to generate its transcript, synchronize slides,
+          ask grounded questions, create notes, and build a quiz.
+        </p>
+        <Link className="button" href="/upload">Upload a lecture</Link>
       </section>
 
       <p className="notice">
-        Initial project foundation. AI processing, live transcription,
-        slide matching, and quiz generation are on the roadmap.
+        This page illustrates the lecture workspace. The upload page creates
+        a real lecture workspace with live processing features.
       </p>
     </main>
   );

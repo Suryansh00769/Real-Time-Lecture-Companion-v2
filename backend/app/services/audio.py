@@ -5,9 +5,11 @@ from pathlib import Path
 def extract_audio(video_path: str) -> str:
     video = Path(video_path)
     audio_path = video.with_suffix(".wav")
+    ffmpeg_path = settings.ffmpeg_path or "ffmpeg"
 
     command = [
-        settings.ffmpeg_path,
+        ffmpeg_path,
+        "-y",
         "-i", str(video),
         "-vn",
         "-ac", "1",

@@ -13,12 +13,16 @@ venv/
 # Node
 node_modules/
 .next/
+.next-dev/
 out/
 npm-debug.log*
 
 # Local storage
 storage/*
 !storage/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
 
 # IDE / OS
 .vscode/
