@@ -595,6 +595,28 @@ def get_live_transcript(
     ]
 
 
+@router.post("/{lecture_id}/captions")
+async def add_lecture_captions(
+    lecture_id: int,
+    captions: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    lecture = _get_owned_lecture(lecture_id, db, current_user)
+    if not lecture.youtube_video_id:
+        raise HTTPException(status_code=422, detail="Caption uploads are for YouTube lectures.")
+    try:
+        segments = parse_subtitles(
+            captions.filename or "", await captions.read(MAX_SUBTITLE_BYTES + 1)
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    lecture.transcript_segments = segments
+    lecture.transcript_text = " ".join(segment["text"] for segment in segments)
+    db.commit()
+    return {"segments": segments, "transcript": lecture.transcript_text}
+
+
 @router.post("/{lecture_id}/ask")
 def ask_lecture_question(
     lecture_id: int,

@@ -33,6 +33,8 @@ const [question, setQuestion] = useState("");
 const [answer, setAnswer] = useState(null);
 const [asking, setAsking] = useState(false);
 const [questionError, setQuestionError] = useState("");
+  const [uploadingCaptions, setUploadingCaptions] = useState(false);
+  const [captionError, setCaptionError] = useState("");
 const [notes, setNotes] = useState([]);
 const [generatingNotes, setGeneratingNotes] = useState(false);
 const [notesError, setNotesError] = useState("");
@@ -53,6 +55,29 @@ const liveStreamRef = useRef(null);
 const liveTimerRef = useRef(null);
 const liveRecordingRef = useRef(false);
 const liveStartedAtRef = useRef(0);
+
+  async function addCaptions(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const body = new FormData(form);
+    setUploadingCaptions(true);
+    setCaptionError("");
+    try {
+      const response = await apiFetch(`${apiUrl}/lectures/${id}/captions`, {
+        method: "POST",
+        body,
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || "Could not add captions.");
+      setLecture((previous) => ({ ...previous, ...data }));
+      setQuestionError("");
+      form.reset();
+    } catch (err) {
+      setCaptionError(err.message || "Could not add captions.");
+    } finally {
+      setUploadingCaptions(false);
+    }
+  }
 
   async function askQuestion(event) {
     event.preventDefault();
@@ -862,9 +887,26 @@ const slidesUrl = slidesFileUrl
   <h2>Ask about this lecture</h2>
   {!lecture.segments?.length && !lecture.transcript && !lecture.slides_path && (
     <p className="notice">
-      Add PDF slides or use a video source with a transcript to ask questions.
+      {lecture.youtube_video_id
+        ? "Add captions below so Ask can answer questions about this video."
+        : "Ask needs a transcript or PDF slides with selectable text."}
     </p>
   )}
+  {lecture.youtube_video_id && !lecture.segments?.length && !lecture.transcript && (
+    <form className="qa-form" onSubmit={addCaptions}>
+      <input
+        aria-label="YouTube captions (SRT or VTT)"
+        type="file"
+        name="captions"
+        accept=".srt,.vtt"
+        required
+      />
+      <button type="submit" disabled={uploadingCaptions}>
+        {uploadingCaptions ? "Adding captions..." : "Add captions"}
+      </button>
+    </form>
+  )}
+  {captionError && <p className="qa-error" role="alert">{captionError}</p>}
   <form className="qa-form" onSubmit={askQuestion}>
     <input
       aria-label="Question about this lecture"
@@ -877,10 +919,7 @@ const slidesUrl = slidesFileUrl
     />
     <button
       type="submit"
-      disabled={
-        asking ||
-        (!lecture.segments?.length && !lecture.transcript && !lecture.slides_path)
-      }
+      disabled={asking || uploadingCaptions}
     >
       {asking ? "Thinking..." : "Ask"}
     </button>

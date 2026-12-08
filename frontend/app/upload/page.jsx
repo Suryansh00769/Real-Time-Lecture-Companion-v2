@@ -32,6 +32,7 @@ export default function UploadPage() {
   const [video, setVideo] = useState(null);
   const [videoLink, setVideoLink] = useState("");
   const [slides, setSlides] = useState(null);
+  const [captions, setCaptions] = useState(null);
   const [sourceMode, setSourceMode] = useState("file");
   const [googleConnected, setGoogleConnected] = useState(false);
   const [googleStatusLoading, setGoogleStatusLoading] = useState(true);
@@ -169,6 +170,9 @@ export default function UploadPage() {
       const formData = new FormData();
       formData.append("title", title);
       formData.append("source_url", videoLink.trim());
+      if (isYouTubeUrl(videoLink) && captions) {
+        formData.append("captions", captions);
+      }
       if (slides) formData.append("slides", slides);
 
       const response = await apiFetch(`${apiUrl}/lectures/upload-link`, {
@@ -300,7 +304,11 @@ export default function UploadPage() {
                   placeholder="MP4/WebM, YouTube, or Google Drive link"
                   value={videoLink}
                   required
-                  onChange={(e) => setVideoLink(e.target.value)}
+                  onChange={(e) => {
+                    const nextLink = e.target.value;
+                    setVideoLink(nextLink);
+                    if (nextLink.trim() !== videoLink.trim()) setCaptions(null);
+                  }}
                 />
                 <small>
                   Supports public MP4/WebM links, YouTube, and Google Drive
@@ -308,11 +316,21 @@ export default function UploadPage() {
                   videos you manage.
                 </small>
                 {youtubeLink && (
-                  <small className="upload-link-note">
-                    YouTube playback works for public videos. Transcript tools
-                    are available when your connected Google account can edit
-                    that video and captions are available.
-                  </small>
+                  <>
+                    <label htmlFor="lecture-captions">YouTube captions (optional)</label>
+                    <input
+                      key={videoLink.trim()}
+                      id="lecture-captions"
+                      type="file"
+                      accept=".srt,.vtt"
+                      onChange={(event) => setCaptions(event.target.files[0] ?? null)}
+                    />
+                    <small className="upload-link-note">
+                      Attach an SRT or VTT file, or add PDF slides with selectable
+                      text, to enable Ask. You can also connect Google to import
+                      available captions from YouTube videos you manage.
+                    </small>
+                  </>
                 )}
                 <div className="upload-google-connect">
                   <div>
