@@ -80,7 +80,9 @@ export default function SiteHeader() {
           </nav>
         ) : (
           <div className="site-nav">
-            <Link className={`nav-link${pathname === "/about" ? " active" : ""}`} href="/about">About</Link>
+            {!isLoginPage && (
+              <Link className={`nav-link${pathname === "/about" ? " active" : ""}`} href="/about">About</Link>
+            )}
             <span className="header-note">
             <span className="status-dot" />
             Lecture notebook
