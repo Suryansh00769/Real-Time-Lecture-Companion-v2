@@ -12,10 +12,7 @@ services:
           name: lecture-companion-db
           property: connectionString
       - key: FRONTEND_ORIGINS
-        fromService:
-          type: web
-          name: lecture-companion-web
-          property: host
+        value: https://lecture-companion-web.onrender.com
       - key: JWT_SECRET_KEY
         generateValue: true
       - key: GROQ_API_KEY
@@ -31,10 +28,7 @@ services:
     dockerContext: ./frontend
     envVars:
       - key: NEXT_PUBLIC_API_URL
-        fromService:
-          type: web
-          name: lecture-companion-api
-          property: host
+        value: https://lecture-companion-api.onrender.com
 
 databases:
   - name: lecture-companion-db
