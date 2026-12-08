@@ -32,7 +32,7 @@ export default function PerformancePage() {
   }, [router]);
 
   return (
-    <main className="container">
+    <main className="container performance-page">
       <p className="eyebrow">SYSTEM OBSERVABILITY</p>
       <h1>Performance Dashboard</h1>
 
@@ -114,3 +114,4 @@ export default function PerformancePage() {
     </main>
   );
 }
+

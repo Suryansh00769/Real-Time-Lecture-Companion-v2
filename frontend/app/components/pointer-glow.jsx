@@ -1,45 +1,51 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+
+import { usePathname } from "next/navigation";
+
+const emojis = ["🎧", "💡", "📝", "✨", "📚"];
+const letters = ["a", "b", "c", "d", "अ", "आ", "इ", "ई", "क", "ख", "ग", "घ"];
 
 export default function PointerGlow() {
+  const isAbout = usePathname() === "/about";
+  const trailRef = useRef(null);
+
   useEffect(() => {
-    const pointerQuery = window.matchMedia(
-      "(pointer: fine) and (prefers-reduced-motion: no-preference)"
-    );
+    const pointerQuery = window.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)");
     if (!pointerQuery.matches) return undefined;
 
-    const root = document.documentElement;
-    let frameId = 0;
+    const trail = trailRef.current;
+    const symbols = isAbout ? emojis : letters;
+    let lastX = 0;
+    let lastY = 0;
+    let letterIndex = 0;
 
-    function updatePointer(event) {
-      if (frameId) window.cancelAnimationFrame(frameId);
-      frameId = window.requestAnimationFrame(() => {
-        root.style.setProperty("--pointer-x", `${event.clientX}px`);
-        root.style.setProperty("--pointer-y", `${event.clientY}px`);
-        root.dataset.pointerActive = "true";
-        frameId = 0;
-      });
+    function addLetter(event) {
+      const deltaX = event.clientX - lastX;
+      const deltaY = event.clientY - lastY;
+      if (Math.hypot(deltaX, deltaY) < 36) return;
+
+      lastX = event.clientX;
+      lastY = event.clientY;
+
+      const letter = document.createElement("span");
+      letter.className = "cursor-letter";
+      letter.textContent = symbols[letterIndex % symbols.length];
+      letter.style.left = `${event.clientX + 8}px`;
+      letter.style.top = `${event.clientY + 10}px`;
+      letter.style.setProperty("--letter-drift", `${(letterIndex % 3 - 1) * 13}px`);
+      trail.appendChild(letter);
+      letterIndex += 1;
+      letter.addEventListener("animationend", () => letter.remove(), { once: true });
     }
 
-    function hidePointerGlow() {
-      root.dataset.pointerActive = "false";
-    }
-
-    window.addEventListener("pointermove", updatePointer, { passive: true });
-    window.addEventListener("blur", hidePointerGlow);
-    root.addEventListener("pointerleave", hidePointerGlow);
-
+    window.addEventListener("pointermove", addLetter, { passive: true });
     return () => {
-      window.removeEventListener("pointermove", updatePointer);
-      window.removeEventListener("blur", hidePointerGlow);
-      root.removeEventListener("pointerleave", hidePointerGlow);
-      if (frameId) window.cancelAnimationFrame(frameId);
-      root.style.removeProperty("--pointer-x");
-      root.style.removeProperty("--pointer-y");
-      delete root.dataset.pointerActive;
+      window.removeEventListener("pointermove", addLetter);
+      trail.replaceChildren();
     };
-  }, []);
+  }, [isAbout]);
 
-  return <div className="pointer-glow" aria-hidden="true" />;
+  return <div className="cursor-letter-trail" ref={trailRef} aria-hidden="true" />;
 }

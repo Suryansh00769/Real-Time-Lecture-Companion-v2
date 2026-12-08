@@ -48,7 +48,7 @@ export default function LoginPage() {
         throw new Error(detail || "Authentication failed.");
       }
 
-      setAuthToken(data.access_token);
+      setAuthToken(data.access_token, { email, isRegistering });
       router.replace("/");
     } catch (err) {
       setError(err.message || "Authentication failed.");
@@ -61,30 +61,12 @@ export default function LoginPage() {
     <main className="container auth-container">
       <div className="auth-layout" ref={authLayoutRef}>
         <section className="auth-copy">
-          <p className="eyebrow">A BETTER WAY TO STUDY</p>
-          <h1>
-            Make every lecture
-            <span className="title-accent"> more useful.</span>
-          </h1>
-          <p className="subtitle">
-            Bring recordings and slides together. Find key ideas, ask questions,
-            and turn class time into focused learning.
-          </p>
-          <div className="auth-benefits">
-            <div className="auth-benefit">
-              <span className="benefit-number">01</span>
-              <span><strong>Stay in context</strong><small>Answers grounded in your lecture</small></span>
-            </div>
-            <div className="auth-benefit">
-              <span className="benefit-number">02</span>
-              <span><strong>Pick up where you left off</strong><small>Your learning space stays private</small></span>
-            </div>
-          </div>
+          <h1>Your lectures, connected.</h1>
+          <p className="subtitle">Bring class recordings and slides together. Follow the transcript, find key moments, ask questions, and turn each lecture into notes and quizzes.</p>
         </section>
 
         <section className="auth-panel">
           <div className="auth-panel-heading">
-            <p className="eyebrow">{isRegistering ? "GET STARTED" : "WELCOME BACK"}</p>
             <h2>{isRegistering ? "Create your account" : "Sign in"}</h2>
             <p>
               {isRegistering
@@ -147,3 +129,4 @@ export default function LoginPage() {
     </main>
   );
 }
+

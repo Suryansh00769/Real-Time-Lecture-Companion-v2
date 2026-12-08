@@ -211,59 +211,16 @@ export default function UploadPage() {
     <main className="container upload-container">
       <section className="upload-hero">
         <div className="upload-hero-copy">
-          <p className="eyebrow">TURN CLASS TIME INTO CONTEXT</p>
-          <h1>
-            Bring your lecture
-            <span className="title-accent"> into focus.</span>
-          </h1>
-          <p className="subtitle">
-            Add a recording, then attach slides if you have them. Keep the
-            important ideas together and easy to revisit.
-          </p>
-          <div className="upload-hero-points">
-            <span><i aria-hidden="true" /> MP4 / WebM, YouTube, or Drive</span>
-            <span><i aria-hidden="true" /> Optional PDF slides</span>
-            <span><i aria-hidden="true" /> Private workspace</span>
-          </div>
-        </div>
-
-        <div className="upload-visual" aria-hidden="true">
-          <div className="upload-visual-orbit" />
-          <div className="upload-visual-core">
-            <svg viewBox="0 0 100 100" fill="none">
-              <circle cx="50" cy="50" r="37" fill="url(#upload-play-gradient)" />
-              <circle cx="50" cy="50" r="36.5" stroke="rgba(255,255,255,0.42)" />
-              <path d="M45 37.5v25L65 50 45 37.5Z" fill="#FFF" />
-              <defs>
-                <linearGradient id="upload-play-gradient" x1="15" y1="15" x2="85" y2="85" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#C4B5FD" />
-                  <stop offset="1" stopColor="#65E5C1" />
-                </linearGradient>
-              </defs>
-            </svg>
-          </div>
-          <div className="upload-visual-file upload-visual-video">
-            <span className="upload-visual-file-icon">
-              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M5 3.5v9l7-4.5-7-4.5Z" fill="currentColor" />
-              </svg>
-            </span>
-            <span><strong>MP4 VIDEO</strong><small>Lecture recording</small></span>
-          </div>
-          <div className="upload-visual-file upload-visual-pdf">
-            <span className="upload-visual-file-icon">PDF</span>
-            <span><strong>SLIDE DECK</strong><small>Presentation notes</small></span>
-          </div>
+          <h1>Keep every lecture in context.</h1>
+          <p className="subtitle">Bring the recording, slides, and transcript together. Revisit key moments, ask questions about the lecture, and build notes you can study later.</p>
         </div>
       </section>
 
       <div className="upload-workspace">
         <section className="card upload-panel">
           <div className="upload-panel-heading">
-            <span className="upload-step-number">01</span>
             <div>
-              <p className="eyebrow">START HERE</p>
-              <h2>Add your lecture materials</h2>
+              <h2>Lecture materials</h2>
               <p>Add a video and include PDF slides if you have them.</p>
             </div>
           </div>
@@ -493,8 +450,7 @@ export default function UploadPage() {
         </section>
 
         <aside className="card upload-guide">
-          <p className="eyebrow">A QUICK GUIDE</p>
-          <h2>Everything in sync.</h2>
+          <h2>After upload</h2>
           <p className="upload-guide-intro">
             Your lecture becomes one searchable study space.
           </p>
@@ -523,3 +479,4 @@ export default function UploadPage() {
     </main>
   );
 }
+
