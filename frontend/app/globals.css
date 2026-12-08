@@ -2678,6 +2678,49 @@ input:-webkit-autofill {
 @media (max-width: 720px) { .about-feature-grid { grid-template-columns: 1fr; } .about-feature-card { min-height: 142px; } }
 @media (prefers-reduced-motion: reduce) { .about-feature-card, .about-feature-emoji span { transition: none; } }
 
+.caption-form {
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.caption-picker {
+  position: relative;
+  display: flex;
+  flex: 1 1 280px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.caption-picker:hover,
+.caption-picker:focus-within {
+  border-color: var(--mint);
+  background: var(--surface-raised);
+}
+
+.caption-picker:focus-within {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+
+.caption-picker-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.caption-picker-copy small {
+  color: var(--muted);
+}
+
 
 /* About is a separate, daylight reading space for the entire visit. */
 body:has(.about-page) {

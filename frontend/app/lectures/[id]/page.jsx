@@ -35,6 +35,7 @@ const [asking, setAsking] = useState(false);
 const [questionError, setQuestionError] = useState("");
   const [uploadingCaptions, setUploadingCaptions] = useState(false);
   const [captionError, setCaptionError] = useState("");
+  const [captionFilename, setCaptionFilename] = useState("");
 const [notes, setNotes] = useState([]);
 const [generatingNotes, setGeneratingNotes] = useState(false);
 const [notesError, setNotesError] = useState("");
@@ -72,6 +73,7 @@ const liveStartedAtRef = useRef(0);
       setLecture((previous) => ({ ...previous, ...data }));
       setQuestionError("");
       form.reset();
+      setCaptionFilename("");
     } catch (err) {
       setCaptionError(err.message || "Could not add captions.");
     } finally {
@@ -893,14 +895,29 @@ const slidesUrl = slidesFileUrl
     </p>
   )}
   {lecture.youtube_video_id && !lecture.segments?.length && !lecture.transcript && (
-    <form className="qa-form" onSubmit={addCaptions}>
-      <input
-        aria-label="YouTube captions (SRT or VTT)"
-        type="file"
-        name="captions"
-        accept=".srt,.vtt"
-        required
-      />
+    <form className="qa-form caption-form" onSubmit={addCaptions}>
+      <label className="caption-picker">
+        <input
+          aria-label="Choose YouTube captions (SRT or VTT)"
+          className="upload-file-input"
+          type="file"
+          name="captions"
+          accept=".srt,.vtt"
+          onChange={(event) => {
+            setCaptionFilename(event.target.files[0]?.name ?? "");
+            setCaptionError("");
+          }}
+          disabled={uploadingCaptions}
+          required
+        />
+        <span className="caption-picker-copy">
+          <strong>{captionFilename || "YouTube captions"}</strong>
+          <small>SRT or VTT · up to 5 MB</small>
+        </span>
+        <span className="upload-file-action" aria-hidden="true">
+          {captionFilename ? "Change file" : "Choose file"}
+        </span>
+      </label>
       <button type="submit" disabled={uploadingCaptions}>
         {uploadingCaptions ? "Adding captions..." : "Add captions"}
       </button>
