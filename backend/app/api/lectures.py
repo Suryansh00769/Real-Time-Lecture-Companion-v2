@@ -35,6 +35,7 @@ from app.services.media_url import (
     download_public_video,
     extract_youtube_video_id,
 )
+from app.config import settings
 from app.services.subtitles import MAX_SUBTITLE_BYTES, parse_subtitles
 from app.services.google_integration import (
     GoogleIntegrationError,
@@ -438,7 +439,7 @@ async def upload_lecture_link(
                     access_token,
                 )
             except GoogleIntegrationError as exc:
-                if exc.status_code == 409:
+                if exc.status_code == 409 or settings.gemini_api_key:
                     transcript_warning = str(exc)
                 else:
                     raise HTTPException(
@@ -497,6 +498,11 @@ async def upload_lecture_link(
             lecture_dir.mkdir(parents=True, exist_ok=True)
             slides_path = lecture_dir / "slides.pdf"
             slides_path.write_bytes(slides_bytes)
+        auto_transcribe = bool(
+            youtube_video_id and not transcript_segments and settings.gemini_api_key
+        )
+        if auto_transcribe:
+            transcript_warning = None
         lecture = Lecture(
             title=title,
             owner_id=current_user.id,
@@ -505,13 +511,13 @@ async def upload_lecture_link(
             slides_path=str(slides_path) if slides_path else None,
             transcript_text=transcript_text,
             transcript_segments=transcript_segments,
-            status="queued" if video_path else "uploaded",
+            status="queued" if video_path or auto_transcribe else "uploaded",
         )
         db.add(lecture)
         db.commit()
         db.refresh(lecture)
         saved = True
-        if video_path:
+        if lecture.status == "queued":
             background_tasks.add_task(process_lecture, lecture.id)
         return {
             "id": lecture.id,
@@ -535,13 +541,26 @@ def retry_lecture_processing(
     current_user: User = Depends(get_current_user),
 ):
     lecture = _get_owned_lecture(lecture_id, db, current_user)
-    if lecture.status != "failed":
+    youtube_needs_transcript = bool(
+        lecture.youtube_video_id
+        and lecture.status == "uploaded"
+        and not _lecture_transcript_segments(lecture)
+    )
+    if lecture.status != "failed" and not youtube_needs_transcript:
         raise HTTPException(
             status_code=409,
-            detail="Only failed lecture processing can be retried",
+            detail="This lecture is already processing or has a transcript.",
         )
 
-    lecture.status = "queued"
+    if lecture.youtube_video_id and not settings.gemini_api_key:
+        raise HTTPException(status_code=503, detail="YouTube transcription is not configured on the server.")
+    updated = db.query(Lecture).filter(
+        Lecture.id == lecture.id,
+        Lecture.status == lecture.status,
+        Lecture.transcript_text == lecture.transcript_text,
+    ).update({"status": "queued", "transcript_text": None})
+    if not updated:
+        raise HTTPException(status_code=409, detail="Lecture status changed. Refresh and try again.")
     db.commit()
     background_tasks.add_task(process_lecture, lecture.id)
     return {"id": lecture.id, "status": lecture.status}
@@ -605,16 +624,26 @@ async def add_lecture_captions(
     lecture = _get_owned_lecture(lecture_id, db, current_user)
     if not lecture.youtube_video_id:
         raise HTTPException(status_code=422, detail="Caption uploads are for YouTube lectures.")
+    if lecture.status in {"queued", "processing"}:
+        raise HTTPException(status_code=409, detail="Wait for automatic transcription to finish before adding captions.")
     try:
         segments = parse_subtitles(
             captions.filename or "", await captions.read(MAX_SUBTITLE_BYTES + 1)
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    lecture.transcript_segments = segments
-    lecture.transcript_text = " ".join(segment["text"] for segment in segments)
+    transcript = " ".join(segment["text"] for segment in segments)
+    updated = db.query(Lecture).filter(
+        Lecture.id == lecture.id, Lecture.status.notin_(["queued", "processing"])
+    ).update({
+        "transcript_segments": segments,
+        "transcript_text": transcript,
+        "status": "uploaded",
+    })
+    if not updated:
+        raise HTTPException(status_code=409, detail="Automatic transcription has started.")
     db.commit()
-    return {"segments": segments, "transcript": lecture.transcript_text}
+    return {"segments": segments, "transcript": transcript, "status": "uploaded"}
 
 
 @router.post("/{lecture_id}/ask")

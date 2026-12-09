@@ -11,6 +11,7 @@ from app.models.lecture import Lecture
 from app.models.processing_metric import ProcessingMetric
 from app.services.audio import extract_audio
 from app.services.transcription import transcribe_audio
+from app.services.youtube_transcription import transcribe_youtube
 
 logger = logging.getLogger(__name__)
 
@@ -43,20 +44,22 @@ def process_lecture(
         db.commit()
 
         try:
-            audio_path = lecture.audio_path
-            if not audio_path or not Path(audio_path).is_file():
-                if not lecture.video_path:
-                    raise FileNotFoundError("The uploaded video could not be found")
-                audio_path = audio_extractor(lecture.video_path)
-                lecture.audio_path = audio_path
-                db.commit()
+            if lecture.youtube_video_id:
+                segments = transcribe_youtube(lecture.youtube_video_id)
+                lecture.transcript_segments = segments
+                lecture.transcript_text = " ".join(segment["text"] for segment in segments)
+            else:
+                audio_path = lecture.audio_path
+                if not audio_path or not Path(audio_path).is_file():
+                    if not lecture.video_path:
+                        raise FileNotFoundError("The uploaded video could not be found")
+                    audio_path = audio_extractor(lecture.video_path)
+                    lecture.audio_path = audio_path
+                    db.commit()
 
-            transcription = transcriber(audio_path)
-            lecture.transcript_text = transcription.text
-            lecture.transcript_segments = transcription.model_dump().get(
-                "segments",
-                [],
-            )
+                transcription = transcriber(audio_path)
+                lecture.transcript_text = transcription.text
+                lecture.transcript_segments = transcription.model_dump().get("segments", [])
             lecture.status = "uploaded"
             metric_status = "completed"
         except (subprocess.CalledProcessError, FileNotFoundError) as exc:
@@ -68,12 +71,17 @@ def process_lecture(
             )
             metric_status = "failed"
         except (APIError, ValueError, RuntimeError) as exc:
-            logger.warning("Lecture %s transcription failed: %s", lecture_id, exc)
+            logger.warning("Lecture %s transcription failed: %s", lecture_id, type(exc).__name__)
             lecture.status = "failed"
             lecture.transcript_text = (
                 "Automatic transcription failed. Check the Groq API key and "
                 "service availability, then retry processing."
             )
+            if lecture.youtube_video_id:
+                lecture.transcript_text = (
+                    "Automatic transcription failed. Check that the video is public "
+                    "and that the server's Gemini API key and quota are available."
+                )
             metric_status = "failed"
 
         db.add(

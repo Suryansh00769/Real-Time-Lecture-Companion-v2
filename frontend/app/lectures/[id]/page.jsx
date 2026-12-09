@@ -724,15 +724,6 @@ const slidesUrl = slidesFileUrl
         )}
       </section>
 
-      {lecture.youtube_video_id && !lecture.segments?.length && (
-        <p className="notice">
-          Transcript-based notes, quizzes, and Q&amp;A require captions from a
-          video your connected Google account can edit, or an uploaded video or
-          direct MP4/WebM link.
-          PDF-based Q&amp;A remains available when slides are attached.
-        </p>
-      )}
-
       <section className="card">
         <h2>Lecture Slides</h2>
         {mediaError && <p className="qa-error" role="alert">{mediaError}</p>}
@@ -889,12 +880,19 @@ const slidesUrl = slidesFileUrl
   <h2>Ask about this lecture</h2>
   {!lecture.segments?.length && !lecture.transcript && !lecture.slides_path && (
     <p className="notice">
-      {lecture.youtube_video_id
-        ? "Add captions below so Ask can answer questions about this video."
-        : "Ask needs a transcript or PDF slides with selectable text."}
+      {["queued", "processing"].includes(lecture.status)
+        ? "Ask will have the lecture transcript once processing finishes."
+        : "Ask uses the lecture transcript or PDF slides with selectable text."}
     </p>
   )}
-  {lecture.youtube_video_id && !lecture.segments?.length && !lecture.transcript && (
+  {lecture.youtube_video_id && lecture.status === "uploaded" &&
+    !lecture.segments?.length && !lecture.transcript && (
+    <button type="button" onClick={retryLectureProcessing} disabled={retryingProcessing}>
+      {retryingProcessing ? "Starting..." : "Generate transcript"}
+    </button>
+  )}
+  {lecture.youtube_video_id && !lecture.segments?.length &&
+    (lecture.status === "failed" || (lecture.status === "uploaded" && !lecture.transcript)) && (
     <form className="qa-form caption-form" onSubmit={addCaptions}>
       <label className="caption-picker">
         <input

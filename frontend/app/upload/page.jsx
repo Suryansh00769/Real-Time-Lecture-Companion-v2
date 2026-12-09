@@ -326,9 +326,8 @@ export default function UploadPage() {
                       onChange={(event) => setCaptions(event.target.files[0] ?? null)}
                     />
                     <small className="upload-link-note">
-                      Attach an SRT or VTT file, or add PDF slides with selectable
-                      text, to enable Ask. You can also connect Google to import
-                      available captions from YouTube videos you manage.
+                      Public YouTube links can be transcribed automatically.
+                      Attach captions if you already have them.
                     </small>
                   </>
                 )}

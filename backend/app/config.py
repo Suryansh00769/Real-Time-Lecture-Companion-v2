@@ -4,6 +4,8 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./lecture_companion.db"
     openai_api_key: str = ""
     groq_api_key: str = ""
+    gemini_api_key: str = ""
+    gemini_video_model: str = "gemini-4-hydrogen"
     groq_chat_model: str = "openai/gpt-oss-120b"
     jwt_secret_key: str = ""
     backend_url: str = "http://localhost:8000"
